@@ -61,11 +61,23 @@
 
 ## 빠른 시작 (Quick Start)
 
-### 요구 사항
+### 1. Windows 바로 실행 (설치 불필요)
+
+[**Releases (v2.5.0)**](https://github.com/wndi1130-dot/moa/releases/latest)에서 받아 바로 실행할 수 있습니다.
+
+- **단일 실행 파일 (GUI만 바로 실행)**: [`Moa-v2.5.0-windows-x64.exe`](https://github.com/wndi1130-dot/moa/releases/latest/download/Moa-v2.5.0-windows-x64.exe) (~3.7 MB)
+- **전체 묶음 (`모아.exe` + `moa-sync.exe` + 사용 안내)**: [`moa-v2.5.0-windows-x64.zip`](https://github.com/wndi1130-dot/moa/releases/latest/download/moa-v2.5.0-windows-x64.zip)
+- **무결성 검증**: [`SHA256SUMS.txt`](https://github.com/wndi1130-dot/moa/releases/latest/download/SHA256SUMS.txt)
+
+> 처음 실행할 때 Windows SmartScreen(`Windows의 PC 보호`) 창이 뜨면, 오픈소스 미서명 바이너리 안내이므로 **추가 정보 → 실행**을 눌러 진행하거나 아래 방법으로 소스에서 직접 빌드해 실행할 수 있습니다.
+
+### 2. 소스에서 직접 빌드
+
+#### 요구 사항
 - **Windows 10 / 11** (Microsoft Edge WebView2 런타임 내장)
 - **Rust 툴체인** (`edition = 2024`, stable MSVC)
 
-### 빌드 및 실행
+#### 빌드 및 실행
 
 ```powershell
 git clone https://github.com/wndi1130-dot/moa.git
