@@ -1,0 +1,57 @@
+/* 기본 화면과 같은 좌표계에서 시선이 옮겨가도록 동작을 짧게 유지한다. */
+@media(prefers-reduced-motion:no-preference){
+  button:not(.hourDay),nav a,.switchVertical,.outlink{transition:background-color .16s ease,color .16s ease,box-shadow .18s ease,border-color .18s ease,filter .16s ease}
+  .timeChip,.agendaRow,.dayName b,.quickHit,.record,.brand img{transition:background-color .18s ease,box-shadow .18s ease,filter .16s ease,translate .19s cubic-bezier(.22,.7,.23,1),scale .18s cubic-bezier(.28,.77,.28,1)}
+  .timeChip:hover,.record:hover{translate:0 -1px}
+  .agendaRow:hover,.quickHit:hover{translate:2px 0}
+  .scan[aria-busy=true] svg{animation:moa-turn 1.1s linear infinite}
+  @keyframes moa-turn{to{rotate:1turn}}
+  .scanLine+progress::-webkit-progress-value{transition:width .29s cubic-bezier(.2,.8,.25,1)}
+  .brand:hover img{scale:1.07}
+  #dialog[open]::backdrop{animation:moa-shade .19s ease-out}
+  @keyframes moa-shade{from{opacity:0}to{opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+html:not(.animReady) *,html:not(.animReady) *:before,html:not(.animReady) *:after{transition:none!important}
+body{font-family:"Pretendard Variable","Pretendard","Segoe UI Variable Text","Segoe UI","Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+.schedTitle h1,#weekBar h1,.miniBar b,.dateCap b,.timeZone,.agendaRow .dayAside,.rightdate,.listingTiming,.deadlineNote,.scanLine b{font-variant-numeric:tabular-nums}
+.schedTitle h1{font-weight:610;letter-spacing:-.045em}
+body[data-view=schedule] #timeFrame,body[data-view=schedule] #timeAside{box-shadow:inset 0 1px #ffffff05,0 1px 4px #0001;border-radius:15px}
+body[data-view=schedule] .modeGroup .on,body[data-view=schedule] .agendaModes .active{border:1px solid #ffffff0a;box-shadow:0 1px 4px #0003,inset 0 1px #ffffff08;padding-block:3px}
+body[data-view=schedule] .modeGroup button{border:1px solid transparent}
+.timeChip{box-shadow:inset 0 1px #fff1,0 1px 3px #0001}
+#dialog:not(.timePop){background:linear-gradient(155deg,#303034f7,#202023fa 72%);border:1px solid #ffffff23;border-radius:19px;box-shadow:0 22px 76px #0008,0 3px 10px #0004,inset 0 1px #ffffff0b}
+#dialog:not(.timePop)::backdrop{background:#08080a70;backdrop-filter:blur(5px)}
+#dialog.timePop{background:#202023fa;backdrop-filter:blur(12px);box-shadow:0 16px 44px #0007,0 2px 4px #0003,inset 0 1px #ffffff0b}
+#dialog .dlgTitle .icon{width:25px;height:25px;border-radius:50%;background:#ffffff0d;border:0;box-shadow:none}
+#dialog .dlgTitle .icon:hover{background:#ffffff20}
+#dialog .dlgTitle .icon svg{width:15px;height:15px}
+#dialog .peekBottom{gap:6px}
+#dialog .peekBottom .primary{white-space:nowrap}
+.deadlineNote{display:inline-flex;align-items:center;color:#ffc2a4;border-radius:7px;background:#ef855816;font-size:12px;padding:5px 9px;line-height:1.35;margin:0 0 3px}
+.deadlineNote:before{content:"";width:5px;height:5px;border-radius:50%;background:#fa9665;margin-right:7px}
+.listingTiming{display:flex;gap:9px;align-items:center;justify-content:space-between;background:#ffffff07;border:1px solid #ffffff0f;border-radius:13px;padding:11px 13px;margin:13px 0 7px}
+.listingTiming small,.listingTiming strong{display:block}
+.listingTiming small{font-size:11.5px;color:#b9bac2}
+.listingTiming strong{font-size:14px;letter-spacing:-.02em;font-weight:590;margin-top:4px}
+.listingTiming>span{font-size:12px;color:#ffbc97;max-width:45%;text-align:right;word-break:keep-all}
+#dialog .sourceBasis{font-size:11.5px;color:#afb0b8;margin:6px 2px 13px}
+#scanReport{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;column-gap:12px;row-gap:5px;padding:11px 13px;border-radius:12px;background:#ffffff05;color:#d1d1d5;border:1px solid #ffffff12}
+#scanReport.trouble{color:#ffc493;border-color:#ed974b33}
+.scanLine{width:100%;display:flex;align-items:center;justify-content:space-between;font-size:12px;line-height:1.6}
+.scanLine b{font-size:11px;font-weight:550;color:#b6b8bf}
+.scanLine+progress{display:block;width:100%;height:3px;appearance:none;border:none;background:transparent;border-radius:4px;overflow:hidden}
+.scanLine+progress::-webkit-progress-bar{background:#ffffff14;border-radius:4px}
+.scanLine+progress::-webkit-progress-value{border-radius:4px;background:linear-gradient(90deg,#fb865b,#ffb889)}
+#scanReport .scanDetail{font-size:11.5px;padding:0;color:#ffaf87;white-space:nowrap}
+#scanReport .scanDetail:hover{text-decoration:underline;text-underline-offset:3px}
+.brand img{width:30px;height:30px;display:block;border-radius:7px}
+#timeFrame{position:relative}
+.outsideTime{position:absolute;right:12px;z-index:6;padding:5px 11px;line-height:1.35;font-size:11px;font-weight:550;font-variant-numeric:tabular-nums;background:#303035f5;box-shadow:0 3px 10px #0005,inset 0 0 0 1px #ffffff20;color:#efeff3;border-radius:20px}
+.outsideTime:hover{background:#44444b}
+.outsideTime[data-a=earlierBlock]{top:calc(var(--head-h, 110px) + 6px)}
+.outsideTime[data-a=laterBlock]{bottom:9px}
+@media(max-height:675px),(max-width:514px){.outsideTime[data-a=earlierBlock]{top:calc(var(--head-h, 96px) + 4px)}}
+@media(max-width:480px){.listingTiming{align-items:flex-start;flex-direction:column}.listingTiming>span{max-width:100%;text-align:left}.brand img{width:26px;height:26px}}

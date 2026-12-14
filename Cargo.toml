@@ -1,0 +1,46 @@
+[package]
+name = "contest-day"
+version = "2.3.0"
+edition = "2024"
+description = "국내외 공모전·해커톤 18곳을 자동 수집하고 접수~마감~발표 흐름을 한눈에 관리하는 로컬 퍼스트 Rust + WebView2 데스크톱 앱 (모아 / Moa)"
+license = "MIT"
+repository = "https://github.com/wndi1130-dot/moa"
+default-run = "contest-day"
+[features]
+preview=[]
+[build-dependencies]
+flate2 = "1"
+crc32fast = "1"
+[dependencies]
+tiny_http = "0.12"
+serde_json = "1"
+scraper = {version="0.29", default-features=false}
+chrono = {version="0.4", default-features=false, features=["clock","std"]}
+ureq = { version = "2.12.1", default-features = false, features = ["native-tls","gzip"] }
+native-tls = "0.2"
+serde = { version = "1", features = ["derive"] }
+[target.'cfg(windows)'.dependencies]
+windows-sys={version="0.61.2",features=["Win32_System_JobObjects","Win32_System_Threading","Win32_Security","Win32_Foundation"]}
+webview2-com="0.39.1"
+windows-core="0.62.2"
+tao = {version = "0.37.3", default-features = false, features = ["rwh_06"]}
+wry = {version = "0.57.4", default-features = false, features = ["os-webview"]}
+[profile.dev]
+debug=0
+incremental=false
+[profile.dev.package."*"]
+debug=0
+[profile.release]
+opt-level=3
+lto="thin"
+codegen-units=1
+panic="abort"
+strip="symbols"
+[lib]
+path="공고.rs"
+[[bin]]
+name="contest-day"
+path="시작.rs"
+[[bin]]
+name="moa-sync"
+path="동기화.rs"

@@ -1,0 +1,159 @@
+.periodLink{display:inline-flex;align-items:center;color:#ffab80;margin-left:6px;white-space:nowrap;gap:1px}
+.periodLink:hover{text-decoration:underline}
+body[data-view=timeline] main{display:flex;flex-direction:column;overflow:hidden}
+#timeline{display:flex;flex-direction:column;flex:1;min-height:0;padding:22px 0 16px;--range-name:clamp(164px,20.5vw,248px);--range-due:70px;--warm:#ff9762;font-variant-numeric:tabular-nums}
+#timeline [data-a]{box-shadow:none}
+#timeline .periodHeader,#timeline .periodControls,.periodMove,.periodGroup,.periodScale,.periodMeta,.periodKey,.periodActions{display:flex;align-items:center}
+.periodHeader,.periodControls,.periodMeta{justify-content:space-between;gap:10px}
+#timeline h1{font-size:23px;font-weight:680;letter-spacing:-.055em;margin:0}
+#timeline .periodHeader p{font-size:13px;color:#b4b3b9;margin:6px 0 0}
+.periodGroup,.periodScale,.periodMove{background:#0c0c0f77;border-radius:10px;border:1px solid #ffffff12;padding:3px;gap:2px}
+.periodHeader button,.periodControls button{border:0;height:28px;font-size:12px;color:#b3b4bc;background:transparent;padding:0 12px;border-radius:7px;font-weight:570}
+#timeline .periodMove .icon{padding:0;width:28px;height:28px}
+#timeline button.isOn{color:#fff;background:#ffffff16;box-shadow:0 1px 3px #0002,inset 0 1px #ffffff10}
+#timeline button:hover{color:white;background-color:#ffffff0b}
+.periodControls{padding:15px 0 14px}
+.periodLayout{flex:1;display:grid;grid-template-columns:minmax(0,1fr) clamp(206px,22vw,278px);min-height:0;gap:18px}
+.periodChart{min-width:0;min-height:0;display:flex;flex-direction:column}
+.periodAxis,#timeline .periodRow{display:grid;grid-template-columns:var(--range-name) minmax(0,1fr) var(--range-due);align-items:stretch;gap:0;width:100%;padding:0}
+.periodAxis{height:36px;flex-shrink:0;border-bottom:1px solid #ffffff16;color:#b3b3ba;font-size:11.5px;align-items:center}
+.periodAxis>div.axisClip{height:100%;display:block;position:relative;overflow:hidden}
+.periodAxis>div.axisClip>.panLayer{height:100%;display:flex;position:relative;align-items:center}
+.periodAxis>div.axisClip>.panLayer span{flex:1;text-align:left;padding-left:4px;white-space:nowrap}
+.periodAxis>span,.periodLeft{justify-self:end;text-align:right;padding-right:9px}
+.periodAxis strong{padding-left:11px;font-weight:550}
+#periodRows{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff22 transparent;mask-image:linear-gradient(180deg,#000 0,#000 calc(100% - 14px),transparent 100%)}
+.periodMeter{display:flex;align-items:center;gap:8px;margin-left:auto;margin-right:6px;font-size:11.5px;color:#b8b9c2}
+.meterSegs{display:flex;gap:3px}.meterSegs i{width:7px;height:14px;border-radius:3px;background:#789dff66}.meterSegs i.soon{background:#ff9762}.meterSegs i.drift{background:#facc15}
+.pinDate{position:absolute;top:50%;transform:translate(11px,-50%);font-style:normal;font-size:10.5px;color:#cbd0dc;white-space:nowrap;pointer-events:none;z-index:2;text-shadow:0 1px 4px #0f1014}
+.periodSlip{position:absolute;top:50%;height:14px;transform:translateY(-50%);background:repeating-linear-gradient(-45deg,#ff976266 0 4px,#ff976222 4px 8px);border:1px dashed #ff976288;border-radius:4px;pointer-events:none}
+.periodGhost{position:absolute;top:50%;width:11px;height:11px;transform:translate(-50%,-50%) rotate(45deg);border:1.5px dashed #ff9762;border-radius:3px;background:#ff976222;pointer-events:none;z-index:1}
+.periodGhost.past{border-color:#9ca3af;background:#9ca3af22}
+.periodAnn{position:absolute;top:24%;width:8px;height:8px;border-radius:50%;transform:translate(-50%,-50%);background:var(--moa-paper,#bf9eff);box-shadow:0 0 0 2px var(--paper,#1c1d22),0 0 0 4px color-mix(in srgb,var(--moa-paper,#bf9eff) 32%,transparent);pointer-events:none;z-index:2}
+.periodRowSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.phaseNode{position:absolute;top:50%;transform:translate(-50%,-50%);pointer-events:none;z-index:2}
+.phaseNode.start{width:8px;height:8px;border-radius:50%;background:var(--paper,#1c1d22);border:2px solid var(--cat,var(--shade))}
+.phaseNode.prep{width:6px;height:6px;border-radius:50%;background:var(--cat,var(--shade))}
+.phaseNode.sub{width:8px;height:8px;border-radius:2px;transform:translate(-50%,-50%) rotate(45deg);background:var(--moa-submission,#FFD281);border:1px solid var(--paper,#1c1d22)}
+.phaseNode.follow{width:7px;height:7px;border-radius:50%;background:var(--paper,#1c1d22);border:1.5px dashed var(--cat,var(--shade))}
+.phaseNode.ann{width:8px;height:8px;border-radius:50%;background:var(--moa-paper,#F0A5D8);box-shadow:0 0 0 2px var(--paper,#1c1d22),0 0 0 3.5px color-mix(in srgb,var(--moa-paper,#F0A5D8) 38%,transparent)}
+.panLayer{display:block;position:relative;width:100%;height:100%;transform:translate3d(var(--pan,0px),0,0);will-change:transform}
+#timeline.isDragging .panLayer{transition:none}
+#timeline.isSettling .panLayer{transition:transform 110ms cubic-bezier(.22,.8,.22,1)}
+#timeline.isDragging,#timeline.isDragging *{cursor:grabbing;user-select:none}
+.periodKpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 4px}
+.periodKpis div{padding:8px 9px;border-radius:10px;border:1px solid #ffffff14;background:#ffffff06}
+.periodKpis span{display:block;font-size:10.5px;color:#9ea2ad}.periodKpis b{display:block;font-size:13.5px;margin-top:2px;color:#f3f4f8}
+.periodDrift{margin:10px 0 2px;padding:10px 12px;border-radius:11px;border:1px solid #ff976252;background:#ff976214;font-size:12px}
+.periodDrift b{color:#ffb38a;display:block;margin-bottom:3px}.periodDrift p{margin:0 0 8px;color:#f4ede8}.periodDrift s{color:#a1a4b0}
+.periodChecks{margin:10px 0 0;padding:10px 0 0;border-top:1px solid #ffffff12;list-style:none;display:grid;gap:5px;font-size:11.5px;color:#a8abb6}
+.periodChecks li:before{content:"○ ";color:#717582}.periodChecks li.on{color:#dfe3ec}.periodChecks li.on:before{content:"✓ ";color:#64d6b5}
+#timeline .periodRow{min-height:66px;position:relative;border:0;border-radius:0;border-bottom:1px solid #ffffff0c;background:transparent;white-space:normal;text-align:left;--shade:var(--cat,#c0bdfa);color:var(--ink);font-weight:520;transition:background .14s;border-left:3px solid var(--cat,transparent)}
+#timeline .periodRow[aria-pressed=true]{background:linear-gradient(90deg,color-mix(in srgb,var(--cat,var(--warm)) 14%,transparent),#ffffff06);box-shadow:inset 2px 0 var(--cat,var(--warm))}
+#timeline .periodRow.soon{--shade:var(--cat,#ff9a68)}
+#timeline .periodRow.future{--shade:var(--cat,#9cbffe)}
+#timeline .periodRow.past{--shade:#888992;opacity:.72}
+.periodName{display:flex;flex-direction:column;justify-content:center;gap:4px;min-width:0;padding:8px 10px 8px 10px}
+.periodTopLine{display:flex;align-items:center;gap:5px;min-width:0;flex-wrap:wrap}
+.periodBadges{display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap}
+.periodBadges .typeBadge,.periodBadges .modeBadge{font-size:9.5px;padding:0 5px;line-height:1.4}
+.periodName b,.periodName small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.periodTopLine b{flex:1 1 auto;min-width:0}
+.periodName b{font-size:13px;letter-spacing:-.02em;font-weight:610}
+.periodName small{font-size:10.5px;font-weight:470;color:#abaab4}
+.periodFlow{list-style:none;margin:10px 0 4px;padding:8px 0 0;border-top:1px solid #ffffff12;display:grid;gap:5px;font-size:11.5px}
+.periodFlow li{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:6px;align-items:center;color:var(--sub)}
+.periodFlow li.cur b{color:var(--cat,var(--warm))}
+.periodFlow li b{font-weight:580;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.periodFlow li em{font-style:normal;font-size:10.5px;opacity:.85}
+.periodFlow li.cond{opacity:.78}
+.keyCond:before{width:14px!important;height:2px!important;border-top:2px dashed var(--moa-line,#A6ACBF)!important;background:none!important}
+.periodLeft{align-self:center;color:#cbcad3;font-size:12px;letter-spacing:-.02em}
+.soon .periodLeft{color:var(--warm)}
+.periodRail{display:block;position:relative;overflow:hidden;background:repeating-linear-gradient(to right,#ffffff10 0,#ffffff10 1px,transparent 1px,transparent var(--week-width));touch-action:pan-y;cursor:grab}
+.periodRail:active{cursor:grabbing}
+.periodRail:after,.periodNow{position:absolute;left:var(--today-x);top:0;bottom:0;border-left:1px solid #ff97629c;z-index:2;pointer-events:none}
+.periodRail:after{content:var(--today-visible,none)}
+.periodNow:before{content:"";position:absolute;bottom:-3px;left:-3.5px;width:6px;height:6px;border-radius:50%;background:#ff9762}
+.periodBar,.periodPin{position:absolute;top:50%;transform:translateY(-50%);background:var(--shade)}
+.periodBar{border-radius:7px;height:28px;min-width:3px;display:flex;align-items:center;justify-content:center;color:#f6f7fb;overflow:hidden;box-shadow:inset 0 1px #ffffff4d;z-index:1}
+.periodBar.extendLeft{border-radius:0 7px 7px 0}
+.periodBar.extendRight{border-top-right-radius:0;border-bottom-right-radius:0}
+.periodBar span{font-size:11px;line-height:1.2;font-weight:660;white-space:nowrap;font-style:normal;text-shadow:0 1px 2px #0009}
+.periodBar{background:linear-gradient(90deg,color-mix(in srgb,var(--shade) 42%,#1d2029) 0 var(--elapsed),color-mix(in srgb,var(--shade) 68%,#181a22) var(--elapsed) 100%);border:1px solid color-mix(in srgb,var(--shade) 62%,transparent)}
+.periodBar:not(.extendRight){border-right:3px solid #ffffffb0}
+#timeline .periodRow[aria-pressed=true] .periodBar{box-shadow:inset 0 1px #fff6,0 0 13px #89b8ff24}
+@media(max-width:805px){.periodBar span{display:none}}
+.periodPin{height:11px;width:11px;transform:translate(-50%,-50%) rotate(45deg);border-radius:3px;box-shadow:0 0 0 3px color-mix(in srgb,var(--shade) 13%,transparent);z-index:1}
+.periodKey{padding:13px 9px 1px;gap:16px;color:#aaaab4;font-size:11px;flex-wrap:wrap}
+.periodKey span{display:flex;gap:7px;align-items:center}
+.periodKey span:before{content:"";display:inline-block;width:15px;height:7px;background:#a6b9e3;border-radius:2px}
+.periodKey span:nth-child(2):before{transform:rotate(45deg);width:7px;background:#b7b6c2}
+.periodKey span:nth-child(3):before{width:2px;height:10px;background:var(--warm)}
+#periodInfo{align-self:start;max-height:100%;min-height:0;overflow:auto;background:linear-gradient(150deg,#ffffff08,#ffffff03),#1b1b1f80;border:1px solid #ffffff15;border-radius:16px;padding:18px}
+#periodInfo:empty{display:none}
+#periodInfo h2{font-size:18px;letter-spacing:-.035em;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere;margin:17px 0 4px}
+#periodInfo p,#periodInfo dt,.periodMeta span{color:#b4b4be;font-size:12px;line-height:1.6;margin:0}
+.periodMeta b{font-size:22px;font-weight:650;color:var(--warm);letter-spacing:-.045em}
+#periodInfo dl{margin:14px 0 6px}
+#periodInfo dl div{border-top:1px solid #ffffff14;padding:10px 0}
+#periodInfo dd{font-size:14px;margin:4px 0 0;color:#f3f3f5}
+.periodActions{margin-top:14px;gap:8px;flex-wrap:wrap}
+#periodInfo .periodActions button,#periodInfo .outlink{font-size:12px;min-height:34px;padding-inline:10px;flex:1 0 auto}
+.periodEmpty{display:grid;justify-items:center;padding:40px 10px;gap:15px;color:var(--sub);font-size:13px}
+.rangeCaption{padding:12px 0;display:grid;gap:8px}
+.rangeCaption div{display:flex;align-items:baseline;justify-content:space-between;font-size:12px;gap:8px;flex-wrap:wrap}
+.rangeCaption span{color:#afafba;font-size:11px}
+.rangeCaption i,.rangeCaption em{height:5px;background:#ffffff21;border-radius:4px;display:block}
+.rangeCaption em{background:linear-gradient(90deg,#db7149,#ffac73)}
+@media(max-width:945px){
+ .periodLayout{display:flex;flex-direction:column;gap:14px;overflow:auto}
+ .periodChart{flex:1 0 auto;max-height:66%;min-height:184px}
+ #periodInfo{width:100%;max-height:none;flex:none;display:grid;grid-template-columns:1fr auto;column-gap:12px;padding:13px 15px}
+ #periodInfo .periodMeta{grid-column:2;grid-row:1;gap:12px}
+ #periodInfo h2{grid-column:1;grid-row:1;font-size:15px;margin:2px 0}
+ #periodInfo dl{display:flex;gap:18px;flex-wrap:wrap;grid-column:1/-1;margin:7px 0 0}
+ #periodInfo dl div{padding:0;border:0}
+ .periodActions{margin-top:7px;grid-column:1/-1}
+ #periodInfo p.periodNote{grid-column:1/-1;padding-top:7px}
+ .periodMeta b{font-size:17px}
+ #periodInfo dd{font-size:13px}
+}
+@media(max-width:665px){
+ #timeline{--range-name:116px;--range-due:47px;padding-top:14px}
+ .periodChart{max-height:none}
+ #timeline .periodHeader p{font-size:11px}
+ #timeline h1{font-size:19px}
+ .periodHeader button,.periodControls button{font-size:11.5px;padding:0 8px}
+ .periodControls{padding:11px 0 7px}
+ .periodHeader{flex-wrap:wrap}
+ .periodAxis,.periodLeft,.periodName small{font-size:10px}
+ .periodAxis>span,.periodLeft{padding-right:2px}
+ .periodName{padding-left:5px;padding-right:6px}
+ .periodName b{font-size:12px}
+ .periodBar span{display:none}
+ .periodKey{gap:12px;padding-left:4px}
+ .periodAxis>div:has(span:nth-child(8)) span:nth-child(even){visibility:hidden}
+ #periodInfo dl{gap:10px}
+ .periodMeta span{display:none}
+ .periodMeter,.pinDate{display:none}
+ #timeline .periodRow{min-height:53px}
+}
+@media(prefers-reduced-motion:reduce){#timeline *{transition:none!important}}
+html[data-theme=light] #timeline{--warm:#d95b2b;color:#1b1c1f}
+html[data-theme=light] .periodGroup,html[data-theme=light] .periodScale,html[data-theme=light] .periodMove{background:#edeae2;border-color:#dcd7cc}
+html[data-theme=light] #timeline button.isOn{background:#ffffff;color:#1b1c1f;box-shadow:0 1px 3px #00000012}
+html[data-theme=light] .periodHeader button,html[data-theme=light] .periodControls button,html[data-theme=light] .periodName small,html[data-theme=light] .periodLeft,html[data-theme=light] #timeline .periodHeader p,html[data-theme=light] .periodMeter,html[data-theme=light] .periodKey,html[data-theme=light] #periodInfo p,html[data-theme=light] #periodInfo dt,html[data-theme=light] .periodMeta span,html[data-theme=light] .periodChecks{color:#5a5d66}
+html[data-theme=light] .periodAxis{border-bottom-color:#dedad0;color:#5e606b}
+html[data-theme=light] .periodRail{background:repeating-linear-gradient(to right,#1b1c1f0e 0,#1b1c1f0e 1px,transparent 1px,transparent var(--week-width))}
+html[data-theme=light] #timeline .periodRow{border-bottom-color:#e9e5dc;color:#1b1c1f}
+html[data-theme=light] #timeline .periodRow[aria-pressed=true]{background:linear-gradient(90deg,#d95b2b14,#ffffff);box-shadow:inset 2px 0 var(--warm)}
+html[data-theme=light] .periodBar{background:linear-gradient(90deg,color-mix(in srgb,var(--shade) 40%,#ffffff) 0 var(--elapsed),color-mix(in srgb,var(--shade) 72%,#eef1f8) var(--elapsed) 100%);color:#1b1c1f}
+html[data-theme=light] .periodBar span{text-shadow:none}
+html[data-theme=light] .pinDate{color:#383a42;text-shadow:0 1px 2px #ffffff}
+html[data-theme=light] #periodInfo dd,html[data-theme=light] .periodKpis b,html[data-theme=light] .periodChecks li.on{color:#1b1c1f}
+html[data-theme=light] .periodKpis div{background:#f6f4f0;border-color:#e5e1d8}
+html[data-theme=light] .periodDrift{background:#fff4ee;border-color:#d84b2466}
+html[data-theme=light] .periodDrift b{color:#b83214}
+html[data-theme=light] .periodDrift p{color:#1b1c1f}
+html[data-theme=light] .periodDrift s{color:#6a6d78}
