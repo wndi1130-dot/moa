@@ -146,7 +146,7 @@ fn run() -> Result<(), String> {
             let data: Value = serde_json::from_str(&body).map_err(|_| "JSON 형식을 확인하세요.")?;
             if file_path.is_none() && journal::lost_korean(&body, &data) {
                 return Err(
-                    "한글이 `?`로 바뀌어 들어온 것 같습니다. JSON을 UTF-8 파일로 저장해 `moa-sync.exe record --file 경로`로 넘기세요.".into(),
+                    "한글이 `?`로 바뀌어 들어온 것 같습니다. JSON을 UTF-8 파일로 저장해 `moa-sync.exe record --file 경로`로 넘기세요. 원래 `??`가 맞는 글이어도 `--file`로 넘기면 저장됩니다.".into(),
                 );
             }
             println!(

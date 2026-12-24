@@ -93,6 +93,10 @@ fn surviving_text_passes_stdin() {
         "{\"title\":\"\\uc608\\uc2dc \\uacf5\\ubaa8\\uc804 2027\",\"deadline\":\"2027-02-10\"}",
         "{\"title\":\"What is this?\",\"deadline\":\"2027-02-10\"}",
         "{\"title\":\"Q?? A (Really??)\",\"deadline\":\"2027-02-10\"}",
+        // 파이썬 json.dumps의 기본 꼴: 글 전체가 ASCII여도 한글은 살아 있다.
+        "{\"title\":\"\\uc65c??\",\"deadline\":\"2027-02-10\"}",
+        "{\"title\":\"\\uc811\\uc218 \\ubc29\\ubc95?? \\ud655\\uc778\",\"deadline\":\"2027-02-10\"}",
+        "{\"title\":\"a\",\"deadline\":\"2027-02-10\",\"url\":\"https://a.com/?a=1&b=??\"}",
     ] {
         assert!(!lost_korean(body, &parsed(body)), "{body}");
         let local = temp_dir("통과");
@@ -110,6 +114,9 @@ fn bom_encodings_are_decoded_and_broken_encodings_rejected() {
     let le = utf16(text, false);
     let be = utf16(text, true);
     assert_eq!(decode_input(&utf8_bom).unwrap(), text);
+    let mut twice = vec![0xef, 0xbb, 0xbf];
+    twice.extend(&utf8_bom);
+    assert_eq!(decode_input(&twice).unwrap(), text);
     assert_eq!(decode_input(&le).unwrap(), text);
     assert_eq!(decode_input(&be).unwrap(), text);
     assert_eq!(decode_input(text.as_bytes()).unwrap(), text);
