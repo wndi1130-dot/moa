@@ -123,6 +123,63 @@ fn valid(e: &Entry) -> Result<(), String> {
     }
     Ok(())
 }
+
+pub const INPUT_BYTES_MAX: usize = 32768;
+
+fn decode_utf16(pairs: &[u8], big_endian: bool) -> Result<String, String> {
+    let (chunks, rest) = pairs.as_chunks::<2>();
+    if !rest.is_empty() {
+        return Err("UTF-16 기록의 바이트 수가 맞지 않습니다.".into());
+    }
+    let units: Vec<u16> = chunks
+        .iter()
+        .map(|&p| {
+            if big_endian {
+                u16::from_be_bytes(p)
+            } else {
+                u16::from_le_bytes(p)
+            }
+        })
+        .collect();
+    let text = String::from_utf16(&units).map_err(|_| "UTF-16 기록을 확인하세요.")?;
+    if text.len() > INPUT_BYTES_MAX {
+        return Err("기록 용량 초과".into());
+    }
+    Ok(text)
+}
+
+/// 입력 바이트를 글로 바꾼다. BOM이 있으면 UTF-16까지 읽고, 없으면 UTF-8만 인정한다.
+pub fn decode_input(bytes: &[u8]) -> Result<String, String> {
+    if bytes.starts_with(&[0xff, 0xfe]) || bytes.starts_with(&[0xfe, 0xff]) {
+        // UTF-16은 한 글자가 2바이트 이상이라 바이트 상한을 두 배로 둔다.
+        if bytes.len() > INPUT_BYTES_MAX * 2 {
+            return Err("기록 용량 초과".into());
+        }
+        return decode_utf16(&bytes[2..], bytes[0] == 0xfe);
+    }
+    if bytes.len() > INPUT_BYTES_MAX {
+        return Err("기록 용량 초과".into());
+    }
+    let body = bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(bytes);
+    std::str::from_utf8(body)
+        .map(str::to_string)
+        .map_err(|_| "UTF-8 기록을 확인하세요.".to_string())
+}
+
+fn has_question_run(v: &Value) -> bool {
+    match v {
+        Value::String(s) => s.contains("??"),
+        Value::Array(a) => a.iter().any(has_question_run),
+        Value::Object(m) => m.values().any(has_question_run),
+        _ => false,
+    }
+}
+
+/// Windows PowerShell 5.1은 파이프를 ASCII로 바꾸며 한글을 `?`로 적는다. 그 흔적만 골라 낸다.
+pub fn lost_korean(body: &str, data: &Value) -> bool {
+    body.is_ascii() && has_question_run(data)
+}
+
 pub fn record(dir: &Path, patch: Value) -> Result<Value, String> {
     record_checked(dir, patch, true)
 }
