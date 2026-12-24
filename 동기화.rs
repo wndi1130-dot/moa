@@ -131,22 +131,24 @@ fn run() -> Result<(), String> {
                     }
                 }
             }
-            let mut body = String::new();
-            let input: Box<dyn Read> = match file_path {
+            let mut bytes = Vec::new();
+            let input: Box<dyn Read> = match &file_path {
                 Some(p) => {
                     Box::new(std::fs::File::open(p).map_err(|_| "입력 파일을 열 수 없습니다.")?)
                 }
                 None => Box::new(std::io::stdin()),
             };
             input
-                .take(32769)
-                .read_to_string(&mut body)
-                .map_err(|_| "UTF-8 기록을 확인하세요.")?;
-            if body.len() > 32768 {
-                return Err("기록 용량 초과".into());
+                .take(journal::INPUT_RAW_MAX as u64 + 1)
+                .read_to_end(&mut bytes)
+                .map_err(|_| "입력 기록을 읽을 수 없습니다.")?;
+            let body = journal::decode_input(&bytes)?;
+            let data: Value = serde_json::from_str(&body).map_err(|_| "JSON 형식을 확인하세요.")?;
+            if file_path.is_none() && journal::lost_korean(&body, &data) {
+                return Err(
+                    "한글이 `?`로 바뀌어 들어온 것 같습니다. JSON을 UTF-8 파일로 저장해 `moa-sync.exe record --file 경로`로 넘기세요. 원래 `??`가 맞는 글이어도 `--file`로 넘기면 저장됩니다.".into(),
+                );
             }
-            let data = serde_json::from_str(body.trim_start_matches('\u{feff}'))
-                .map_err(|_| "JSON 형식을 확인하세요.")?;
             println!(
                 "{}",
                 journal::record_checked(&journal::location(false)?, data, !dry_run)?

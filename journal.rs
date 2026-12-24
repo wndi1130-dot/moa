@@ -123,6 +123,72 @@ fn valid(e: &Entry) -> Result<(), String> {
     }
     Ok(())
 }
+
+pub const INPUT_BYTES_MAX: usize = 32768;
+/// UTF-16은 한 글자가 2바이트 이상이라 BOM을 빼고 두 배까지 읽는다.
+pub const INPUT_RAW_MAX: usize = INPUT_BYTES_MAX * 2 + 2;
+
+fn decode_utf16(pairs: &[u8], big_endian: bool) -> Result<String, String> {
+    let (chunks, rest) = pairs.as_chunks::<2>();
+    if !rest.is_empty() {
+        return Err("UTF-16 기록의 바이트 수가 맞지 않습니다.".into());
+    }
+    let units: Vec<u16> = chunks
+        .iter()
+        .map(|&p| {
+            if big_endian {
+                u16::from_be_bytes(p)
+            } else {
+                u16::from_le_bytes(p)
+            }
+        })
+        .collect();
+    let text = String::from_utf16(&units).map_err(|_| "UTF-16 기록을 확인하세요.")?;
+    if text.len() > INPUT_BYTES_MAX {
+        return Err("기록 용량 초과".into());
+    }
+    Ok(text)
+}
+
+/// 입력 바이트를 글로 바꾼다. BOM이 있으면 UTF-16까지 읽고, 없으면 UTF-8만 인정한다.
+pub fn decode_input(bytes: &[u8]) -> Result<String, String> {
+    if bytes.starts_with(&[0xff, 0xfe]) || bytes.starts_with(&[0xfe, 0xff]) {
+        if bytes.len() > INPUT_RAW_MAX {
+            return Err("기록 용량 초과".into());
+        }
+        return decode_utf16(&bytes[2..], bytes[0] == 0xfe);
+    }
+    if bytes.len() > INPUT_BYTES_MAX {
+        return Err("기록 용량 초과".into());
+    }
+    std::str::from_utf8(bytes)
+        .map(|text| text.trim_start_matches('\u{feff}').to_string())
+        .map_err(|_| "UTF-8 기록을 확인하세요.".to_string())
+}
+
+fn any_text(v: &Value, test: &dyn Fn(&str) -> bool) -> bool {
+    match v {
+        Value::String(s) => test(s),
+        Value::Array(a) => a.iter().any(|v| any_text(v, test)),
+        Value::Object(m) => m.values().any(|v| any_text(v, test)),
+        _ => false,
+    }
+}
+
+/// 주소에는 `??`가 정상으로 들어갈 수 있어 보지 않는다.
+fn has_question_run(s: &str) -> bool {
+    !s.contains("://")
+        && s.split(|c: char| c != '?' && !c.is_ascii_alphanumeric())
+            .any(|word| word.starts_with("??"))
+}
+
+/// Windows PowerShell 5.1은 파이프를 ASCII로 바꾸며 한글을 `?`로 적는다. 그 흔적만 골라 낸다.
+/// 한글 낱말은 `??`로 시작한다. `Really??`처럼 영문 뒤에 붙은 물음표는 그대로 둔다.
+/// `\uc65c??`처럼 이스케이프로 적은 글은 깨질 수 없으므로, 풀었을 때 한글이 살아 있으면 통과시킨다.
+pub fn lost_korean(body: &str, data: &Value) -> bool {
+    body.is_ascii() && !any_text(data, &|s| !s.is_ascii()) && any_text(data, &has_question_run)
+}
+
 pub fn record(dir: &Path, patch: Value) -> Result<Value, String> {
     record_checked(dir, patch, true)
 }
