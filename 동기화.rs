@@ -139,7 +139,7 @@ fn run() -> Result<(), String> {
                 None => Box::new(std::io::stdin()),
             };
             input
-                .take(journal::INPUT_BYTES_MAX as u64 * 2 + 1)
+                .take(journal::INPUT_RAW_MAX as u64 + 1)
                 .read_to_end(&mut bytes)
                 .map_err(|_| "입력 기록을 읽을 수 없습니다.")?;
             let body = journal::decode_input(&bytes)?;

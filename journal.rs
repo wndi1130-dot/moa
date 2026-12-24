@@ -125,6 +125,8 @@ fn valid(e: &Entry) -> Result<(), String> {
 }
 
 pub const INPUT_BYTES_MAX: usize = 32768;
+/// UTF-16은 한 글자가 2바이트 이상이라 BOM을 빼고 두 배까지 읽는다.
+pub const INPUT_RAW_MAX: usize = INPUT_BYTES_MAX * 2 + 2;
 
 fn decode_utf16(pairs: &[u8], big_endian: bool) -> Result<String, String> {
     let (chunks, rest) = pairs.as_chunks::<2>();
@@ -151,8 +153,7 @@ fn decode_utf16(pairs: &[u8], big_endian: bool) -> Result<String, String> {
 /// 입력 바이트를 글로 바꾼다. BOM이 있으면 UTF-16까지 읽고, 없으면 UTF-8만 인정한다.
 pub fn decode_input(bytes: &[u8]) -> Result<String, String> {
     if bytes.starts_with(&[0xff, 0xfe]) || bytes.starts_with(&[0xfe, 0xff]) {
-        // UTF-16은 한 글자가 2바이트 이상이라 바이트 상한을 두 배로 둔다.
-        if bytes.len() > INPUT_BYTES_MAX * 2 {
+        if bytes.len() > INPUT_RAW_MAX {
             return Err("기록 용량 초과".into());
         }
         return decode_utf16(&bytes[2..], bytes[0] == 0xfe);
@@ -168,7 +169,9 @@ pub fn decode_input(bytes: &[u8]) -> Result<String, String> {
 
 fn has_question_run(v: &Value) -> bool {
     match v {
-        Value::String(s) => s.contains("??"),
+        Value::String(s) => s
+            .split(|c: char| c != '?' && !c.is_ascii_alphanumeric())
+            .any(|word| word.starts_with("??")),
         Value::Array(a) => a.iter().any(has_question_run),
         Value::Object(m) => m.values().any(has_question_run),
         _ => false,
@@ -176,6 +179,7 @@ fn has_question_run(v: &Value) -> bool {
 }
 
 /// Windows PowerShell 5.1은 파이프를 ASCII로 바꾸며 한글을 `?`로 적는다. 그 흔적만 골라 낸다.
+/// 한글 낱말은 `??`로 시작한다. `Really??`처럼 영문 뒤에 붙은 물음표는 그대로 둔다.
 pub fn lost_korean(body: &str, data: &Value) -> bool {
     body.is_ascii() && has_question_run(data)
 }

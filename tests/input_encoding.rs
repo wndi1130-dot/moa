@@ -1,4 +1,4 @@
-use contest_day::journal::{decode_input, lost_korean};
+use contest_day::journal::{INPUT_BYTES_MAX, decode_input, lost_korean};
 use serde_json::Value;
 use std::{
     io::Write,
@@ -92,6 +92,7 @@ fn surviving_text_passes_stdin() {
         "{\"title\":\"예시 공모전 2027\",\"deadline\":\"2027-02-10\"}",
         "{\"title\":\"\\uc608\\uc2dc \\uacf5\\ubaa8\\uc804 2027\",\"deadline\":\"2027-02-10\"}",
         "{\"title\":\"What is this?\",\"deadline\":\"2027-02-10\"}",
+        "{\"title\":\"Q?? A (Really??)\",\"deadline\":\"2027-02-10\"}",
     ] {
         assert!(!lost_korean(body, &parsed(body)), "{body}");
         let local = temp_dir("통과");
@@ -112,6 +113,10 @@ fn bom_encodings_are_decoded_and_broken_encodings_rejected() {
     assert_eq!(decode_input(&le).unwrap(), text);
     assert_eq!(decode_input(&be).unwrap(), text);
     assert_eq!(decode_input(text.as_bytes()).unwrap(), text);
+    let full = format!("{:<1$}", "{\"title\":\"a\"}", INPUT_BYTES_MAX);
+    assert_eq!(decode_input(full.as_bytes()).unwrap(), full);
+    assert_eq!(decode_input(&utf16(&full, false)).unwrap(), full);
+    assert!(decode_input(&utf16(&format!("{full} "), false)).is_err());
     let mut odd_le = le.clone();
     odd_le.pop();
     let mut odd_be = be.clone();
